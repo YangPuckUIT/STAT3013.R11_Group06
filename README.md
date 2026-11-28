@@ -6,6 +6,11 @@ STAT3013 group project
 
 This repository holds the analysis code, data and outputs for the group project. The report answers six research questions in six stages, using 510 cleaned survey responses and monthly revenue data for Genshin Impact and Honkai: Star Rail.
 
+## Links
+
+- **Dataset:** [`Dataset/gacha_clean.csv`](https://github.com/YangPuckUIT/STAT3013.R11_Group06/blob/main/Dataset/gacha_clean.csv) (survey); Stage 5 revenue data in [`Dataset/`](https://github.com/YangPuckUIT/STAT3013.R11_Group06/tree/main/Dataset)
+- **Demo video:** https://drive.google.com/drive/folders/1RKvBSKehMYoAmnrU-TFeXk_v3nUdd1dM?usp=sharing
+
 ## The six stages
 
 | Stage | Question | Methods |
@@ -83,6 +88,66 @@ Spearman confidence intervals are bootstrap percentile intervals (5,000 resample
 
 All tables and figures are written to `outputs/stage2/`.
 
+# Stage 3: Regression
+
+**Question:** Which factors are most strongly associated with higher monthly spending?
+
+## Method
+
+Monthly spending was recorded in four ordered bands of unequal width, so linear regression is not appropriate. We fit an **ordered logit** (proportional odds model) and report each effect as an odds ratio with a 95% confidence interval.
+
+- **Outcome:** `SPEND_MONTH4`: 0 = nothing, 1 = under 100k, 2 = 100k–300k, 3 = 300k+ VND per month
+- **Predictors:** `LUCK`, `PITY2`, `PRICE`, `SAT` (1–5 scale scores), `TENURE_code`, `AGE_code`
+- **Excluded:** `INT` (spending intention), because it nearly restates the outcome; shown only as a reference model
+- **Checks:** VIF (multicollinearity) and the Brant test (proportional odds assumption)
+- **Age effect:** predicted probabilities of each spending band by age group, with the other predictors at their mean
+
+## How to run
+
+```bash
+pip install pandas numpy scipy statsmodels matplotlib jupyter
+```
+
+Open `Stage3_Regression.ipynb` and run all cells. The notebook reads `../Dataset/gacha_clean.csv` and writes its outputs to `../outputs/stage3/`.
+
+## Outputs
+
+| File | Content |
+|---|---|
+| `tables/stage3_ordered_logit.csv` | β, SE, odds ratio, 95% CI and p-value for each predictor |
+| `tables/stage3_model_fit.csv` | McFadden R², log-likelihood and AIC, with and without INT |
+| `tables/stage3_vif.csv` | VIF for each predictor |
+| `tables/stage3_brant.csv` | Brant test, overall and per predictor |
+| `tables/stage3_predicted_by_age.csv` | Predicted probability of each spending band by age group |
+| `tables/stage3_key_findings.csv` | One-row-per-result summary |
+| `figures/odds_ratio_forest.png` | Figure 5.1: odds ratios with 95% CI |
+| `figures/predicted_spending_by_age.png` | Figure 5.2: predicted spending by age group |
+| `figures/spending_by_age_observed.png` | Figure 5.3: observed spending by age group |
+
+## Key results (n = 510)
+
+| Predictor | OR | 95% CI | p |
+|---|---|---|---|
+| Age group | 2.74 | 1.97–3.81 | < 0.001 |
+| Perceived price fairness | 1.29 | 1.02–1.63 | 0.031 |
+| Perceived pity fairness | 0.77 | 0.62–0.95 | 0.014 |
+| Tenure | 1.15 | 0.94–1.39 | 0.166 |
+| Satisfaction | 1.13 | 0.90–1.41 | 0.283 |
+| Perceived luck | 1.11 | 0.92–1.34 | 0.260 |
+
+- **Model fit:** McFadden R² = 0.035 (0.214 with INT added, for reference only)
+- **Multicollinearity:** all VIF ≤ 1.63
+- **Proportional odds:** Brant χ² = 15.43, df = 12, p = 0.219, so the assumption holds
+- **Age in probabilities:** chance of spending 300k+ a month rises from 7% (18–22) to 37% (28+)
+
+**Answer:** higher spending is associated mainly with who the player is, especially age, rather than with how they feel about the game. Satisfaction shows no association with spending.
+
+## Notes
+
+- Results are associations from a one-time, non-random survey, not causal effects.
+- Income was not measured; it is a possible explanation for the age effect, not a finding.
+- Only 23 respondents are aged 28+, so the top age estimate is less precise.
+
 ## Stage 4 results
 
 We classified respondents as satisfied if their average score on Q22–Q24
@@ -129,7 +194,7 @@ All tables and figures are written to `outputs/stage4/`.
 | HSR | LightGBM without banner | 8.19 | 58.4 |
 | HSR | LightGBM with banner | 8.24 | 54.9 |
 
-Adding the banner variables to ARIMA lowers RMSE by 11.4% for Genshin and 21.4% for HSR, and ARIMAX is the most accurate approach for both games. In LightGBM, banner variables lower Genshin RMSE by 9.9%; for HSR, RMSE barely changes (+0.6%) while MAPE falls by 3.5 points, where a new 5-star character debuts in 40 of 42 months. The individual ARIMAX banner coefficients are not statistically significant at the 5% level (the largest, PROMO_EVENT for HSR = 0.60, means about 80% higher revenue in event months by the model's estimate with the other variables held constant, p = 0.084), so the contribution of each variable cannot be identified; over the 12 evaluation months, the model with all three variables simply has lower errors than ARIMA for both games. Using the event values of the month being forecast assumes they are known in advance; the calendar has no announcement dates to confirm this. MAPE is high for HSR because revenue fell to USD 5 million in 2026-01. With 12 evaluation months per game, these differences are tendencies, not firm conclusions.
+Adding the banner variables to ARIMA lowers RMSE by 11.4% for Genshin and 21.4% for HSR, and ARIMAX is the most accurate approach for both games. In LightGBM, banner variables lower Genshin RMSE by 9.9%; for HSR, RMSE barely changes (+0.6%) while MAPE falls by 3.5 points, where a new 5-star character debuts in 40 of 42 months. The individual ARIMAX banner coefficients are not statistically significant at the 5% level (the largest, PROMO_EVENT for HSR = 0.60, means about 80% higher revenue in event months by the model's estimate with the other variables held constant, p = 0.084), so the contribution of each variable cannot be identified; over the 12 evaluation months, the model with all three variables simply has lower errors than ARIMA for both games. Using the event values of the month being forecast assumes they are known in advance; the calendar has no announcement dates to confirm this. A sensitivity check refits ARIMAX with each subset of the banner variables (`stage5_arimax_subsets.csv`). HOT_CHAR alone gives the largest gain (RMSE −21.6% for Genshin, −19.6% for HSR), BANNER alone a small one (−6.3%, −7.8%), and PROMO_EVENT alone helps only HSR (−9.2%; +0.3% for Genshin). The main model keeps all three variables as planned; because the subsets are compared on the same 12 evaluation months, this check is exploratory. The same check for LightGBM (`stage5_lgbm_subsets.csv`) gives a different ranking (PROMO_EVENT alone −17.9% for Genshin, based on only four event months; HOT_CHAR alone −6.7% for HSR), so the contribution of individual variables in LightGBM is not stable. MAPE is high for HSR because revenue fell to USD 5 million in 2026-01. With 12 evaluation months per game, these differences are tendencies, not firm conclusions.
 
 All tables and figures are written to `outputs/stage5/`.
 
@@ -223,3 +288,7 @@ Run `Data_Analysis/Stage6_Churn.ipynb` with **Restart and Run All**. It reads `D
 ## Data source and use
 
 Survey collected by the group for the STAT3013 course project. Responses are anonymous. This repository is for academic use.
+
+## License
+
+The code in this repository is released under the [MIT License](LICENSE).

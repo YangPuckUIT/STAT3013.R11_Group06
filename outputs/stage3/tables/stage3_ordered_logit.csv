@@ -1,4 +1,4 @@
-predictor,beta,SE,OR,CI_low,CI_high,p
+﻿predictor,beta,SE,OR,CI_low,CI_high,p
 LUCK,0.107,0.095,1.113,0.924,1.342,0.26
 PITY2,-0.263,0.107,0.769,0.624,0.948,0.014
 PRICE,0.255,0.118,1.291,1.024,1.628,0.031

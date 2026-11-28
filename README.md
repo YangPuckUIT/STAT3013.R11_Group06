@@ -83,6 +83,66 @@ Spearman confidence intervals are bootstrap percentile intervals (5,000 resample
 
 All tables and figures are written to `outputs/stage2/`.
 
+# Stage 3: Regression
+
+**Question:** Which factors are most strongly associated with higher monthly spending?
+
+## Method
+
+Monthly spending was recorded in four ordered bands of unequal width, so linear regression is not appropriate. We fit an **ordered logit** (proportional odds model) and report each effect as an odds ratio with a 95% confidence interval.
+
+- **Outcome:** `SPEND_MONTH4`: 0 = nothing, 1 = under 100k, 2 = 100k–300k, 3 = 300k+ VND per month
+- **Predictors:** `LUCK`, `PITY2`, `PRICE`, `SAT` (1–5 scale scores), `TENURE_code`, `AGE_code`
+- **Excluded:** `INT` (spending intention), because it nearly restates the outcome; shown only as a reference model
+- **Checks:** VIF (multicollinearity) and the Brant test (proportional odds assumption)
+- **Age effect:** predicted probabilities of each spending band by age group, with the other predictors at their mean
+
+## How to run
+
+```bash
+pip install pandas numpy scipy statsmodels matplotlib jupyter
+```
+
+Open `Stage3_Regression.ipynb` and run all cells. The notebook reads `../Dataset/gacha_clean.csv` and writes its outputs to `../outputs/stage3/`.
+
+## Outputs
+
+| File | Content |
+|---|---|
+| `tables/stage3_ordered_logit.csv` | β, SE, odds ratio, 95% CI and p-value for each predictor |
+| `tables/stage3_model_fit.csv` | McFadden R², log-likelihood and AIC, with and without INT |
+| `tables/stage3_vif.csv` | VIF for each predictor |
+| `tables/stage3_brant.csv` | Brant test, overall and per predictor |
+| `tables/stage3_predicted_by_age.csv` | Predicted probability of each spending band by age group |
+| `tables/stage3_key_findings.csv` | One-row-per-result summary |
+| `figures/odds_ratio_forest.png` | Figure 5.1: odds ratios with 95% CI |
+| `figures/predicted_spending_by_age.png` | Figure 5.2: predicted spending by age group |
+| `figures/spending_by_age_observed.png` | Figure 5.3: observed spending by age group |
+
+## Key results (n = 510)
+
+| Predictor | OR | 95% CI | p |
+|---|---|---|---|
+| Age group | 2.74 | 1.97–3.81 | < 0.001 |
+| Perceived price fairness | 1.29 | 1.02–1.63 | 0.031 |
+| Perceived pity fairness | 0.77 | 0.62–0.95 | 0.014 |
+| Tenure | 1.15 | 0.94–1.39 | 0.166 |
+| Satisfaction | 1.13 | 0.90–1.41 | 0.283 |
+| Perceived luck | 1.11 | 0.92–1.34 | 0.260 |
+
+- **Model fit:** McFadden R² = 0.035 (0.214 with INT added, for reference only)
+- **Multicollinearity:** all VIF ≤ 1.63
+- **Proportional odds:** Brant χ² = 15.43, df = 12, p = 0.219, so the assumption holds
+- **Age in probabilities:** chance of spending 300k+ a month rises from 7% (18–22) to 37% (28+)
+
+**Answer:** higher spending is associated mainly with who the player is, especially age, rather than with how they feel about the game. Satisfaction shows no association with spending.
+
+## Notes
+
+- Results are associations from a one-time, non-random survey, not causal effects.
+- Income was not measured; it is a possible explanation for the age effect, not a finding.
+- Only 23 respondents are aged 28+, so the top age estimate is less precise.
+
 ## Stage 5 results
 
 **Data.** Monthly GLOBAL mobile revenue (Sensor Tower estimates via revenue.ennead.cc, USD, excluding China): Genshin Impact 2022-12 to 2026-09 (46 months) and Honkai: Star Rail 2023-04 to 2026-09 (42 months). Banner variables (`BANNER`, `HOT_CHAR`, `PROMO_EVENT`, 0/1 per month) were coded by hand from public banner histories. Sources and coding rules: `Dataset/stage5_sources.md`.

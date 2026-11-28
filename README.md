@@ -6,6 +6,11 @@ STAT3013 group project
 
 This repository holds the analysis code, data and outputs for the group project. The report answers six research questions in six stages, using 510 cleaned survey responses and monthly revenue data for Genshin Impact and Honkai: Star Rail.
 
+## Links
+
+- **Dataset:** [`Dataset/gacha_clean.csv`](https://github.com/YangPuckUIT/STAT3013.R11_Group06/blob/main/Dataset/gacha_clean.csv) (survey); Stage 5 revenue data in [`Dataset/`](https://github.com/YangPuckUIT/STAT3013.R11_Group06/tree/main/Dataset)
+- **Demo video:** https://drive.google.com/drive/folders/1RKvBSKehMYoAmnrU-TFeXk_v3nUdd1dM?usp=sharing
+
 ## The six stages
 
 | Stage | Question | Methods |
@@ -232,3 +237,7 @@ Run `Data_Analysis/Stage5_Forecasting.ipynb` the same way; it reads `Dataset/rev
 ## Data source and use
 
 Survey collected by the group for the STAT3013 course project. Responses are anonymous. This repository is for academic use.
+
+## License
+
+The code in this repository is released under the [MIT License](LICENSE).

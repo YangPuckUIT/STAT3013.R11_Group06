@@ -148,6 +148,24 @@ Open `Stage3_Regression.ipynb` and run all cells. The notebook reads `../Dataset
 - Income was not measured; it is a possible explanation for the age effect, not a finding.
 - Only 23 respondents are aged 28+, so the top age estimate is less precise.
 
+## Stage 4 results
+
+We classified respondents as satisfied if their average score on Q22–Q24
+was at least 4 out of 5. Overall, 360 of 510 respondents met this threshold
+(70.6%, Wilson 95% CI 66.5%–74.4%).
+
+Across the four monthly spending groups, satisfaction rates were 70.6%
+(no spending), 70.9% (under 100k VND), 69.5% (100–300k VND), and 72.5%
+(300k VND or more). Satisfaction did not increase consistently with spending.
+The highest-spending group had only 51 respondents and the widest interval
+(59.1%–82.9%).
+
+The overall estimate rose to 81.0% when the threshold was lowered to
+SAT ≥ 3.5, and to 77.6% when satisfaction was based on Q22–Q23 only
+(SAT2 ≥ 4).
+
+All tables and figures are written to `outputs/stage4/`.
+
 ## Stage 5 results
 
 **Data.** Monthly GLOBAL mobile revenue (Sensor Tower estimates via revenue.ennead.cc, USD, excluding China): Genshin Impact 2022-12 to 2026-09 (46 months) and Honkai: Star Rail 2023-04 to 2026-09 (42 months). Banner variables (`BANNER`, `HOT_CHAR`, `PROMO_EVENT`, 0/1 per month) were coded by hand from public banner histories. Sources and coding rules: `Dataset/stage5_sources.md`.
@@ -180,6 +198,29 @@ Adding the banner variables to ARIMA lowers RMSE by 11.4% for Genshin and 21.4% 
 
 All tables and figures are written to `outputs/stage5/`.
 
+## Stage 6 results
+
+We classified respondents by their self-reported playing status at the time
+of the survey. The positive class comprised 128 of 510 respondents (25.1%):
+111 were playing less and 17 had quit. The other 382 were playing as usual.
+
+We compared logistic regression and random forest on the same stratified
+5-fold splits repeated 10 times. The expanded models added five survey
+variables to the original nine: WON_FEATURED, LUCK_OBJ, SPEND_TOTAL,
+TRIGGER3, and SAT2.
+
+With model settings held fixed, mean ROC-AUC increased from 0.696 to 0.704
+for logistic regression and from 0.676 to 0.708 for random forest. Both
+paired 95% confidence intervals for the change included zero, so the size
+of the improvement remains uncertain.
+
+With all 14 predictors, nested tuning raised mean ROC-AUC to 0.713 for
+logistic regression and lowered it to 0.702 for random forest. Satisfaction
+(SAT) ranked first in the random forest permutation importance analysis.
+The survey did not track whether respondents subsequently quit.
+
+All tables and figures are written to `outputs/stage6/`.
+
 ## Repository structure
 
 ```
@@ -188,7 +229,9 @@ All tables and figures are written to `outputs/stage5/`.
 │   ├── Stage1_Descriptive.ipynb   # Stage 1 notebook
 │   ├── Stage2_Inferential.ipynb   # Stage 2 notebook (single notebook)
 │   ├── Stage3_Regression.ipynb    # Stage 3 notebook
-│   └── Stage5_Forecasting.ipynb   # Stage 5 notebook
+│   ├── Stage4_Satisfaction.ipynb  # Stage 4 notebook
+│   ├── Stage5_Forecasting.ipynb   # Stage 5 notebook
+│   └── Stage6_Churn.ipynb         # Stage 6 notebook
 ├── Dataset/
 │   ├── gacha_clean.csv            # cleaned survey data (510 rows)
 │   ├── revenue_monthly.csv        # Stage 5: monthly GLOBAL revenue (input)
@@ -197,15 +240,22 @@ All tables and figures are written to `outputs/stage5/`.
 │   └── stage5_sources.md          # Stage 5: data sources and coding rules
 ├── outputs/
 │   ├── stage1/                    # sample_profile, scale_scores, lorenz_curve (PNG) + 4 tables (CSV)
-│   └── stage2/
-│       ├── figures/               # spearman_forest, promotion_by_spending_group, sat_by_game (PNG)
-│       └── tables/                # stage2_results, stage2_dunn_posthoc,
-│   │                              # stage2_sensitivity_sat2, stage2_sensitivity_h5_six_levels (CSV)
-│   └── stage5/
-│       ├── figures/               # arima_forecast, lightgbm_forecast, forecast_comparison,
-│       │                          # variables_timeline, variables_effect (PNG)
-│       └── tables/                # stage5_data_summary, stage5_arima_*, stage5_arimax_*, stage5_lgbm_*,
-│                                  # stage5_metrics, stage5_banner_effect, stage5_arimax_subsets, stage5_lgbm_subsets, stage5_forecasts_all (CSV)
+│   ├── stage2/
+│   │   ├── figures/               # spearman_forest, promotion_by_spending_group, sat_by_game (PNG)
+│   │   └── tables/                # stage2_results, stage2_dunn_posthoc,
+│   │   │                          # stage2_sensitivity_sat2, stage2_sensitivity_h5_six_levels (CSV)
+│   ├── stage3/                    # ordered logistic regression tables and figures
+│   ├── stage4/
+│   │   ├── figures/               # satisfaction by spending group
+│   │   └── tables/                # group rates, Wilson intervals and sensitivity checks
+│   ├── stage5/
+│   │   ├── figures/               # arima_forecast, lightgbm_forecast, forecast_comparison,
+│   │   │   │                      # variables_timeline, variables_effect (PNG)
+│   │   └── tables/                # stage5_data_summary, stage5_arima_*, stage5_arimax_*, stage5_lgbm_*,
+│   │                              # stage5_metrics, stage5_banner_effect, stage5_arimax_subsets, stage5_lgbm_subsets, stage5_forecasts_all (CSV)
+│   └── stage6/
+│       ├── figures/               # ROC curves, confusion matrices, importance and learning curves
+│       └── tables/                # classification metrics, repeated CV, nested tuning and learning curves
 ├── requirements.txt
 └── README.md
 ```
@@ -224,7 +274,11 @@ Open `Data_Analysis/Stage2_Inferential.ipynb` in VS Code, select the `.venv` ker
 
 Run `Data_Analysis/Stage1_Descriptive.ipynb` the same way; it writes its tables and figures to `outputs/stage1/`.
 
+Run `Data_Analysis/Stage4_Satisfaction.ipynb` with **Restart and Run All**. It reads `Dataset/gacha_clean.csv` and writes the satisfaction plot to `outputs/stage4/figures/` and the group rates, Wilson intervals and sensitivity tables to `outputs/stage4/tables/`.
+
 Run `Data_Analysis/Stage5_Forecasting.ipynb` the same way; it reads `Dataset/revenue_monthly.csv` and `Dataset/banner_calendar.csv`, builds `Dataset/stage5_data.csv` and writes its tables and figures to `outputs/stage5/`. LightGBM uses a fixed seed, so reruns give identical results.
+
+Run `Data_Analysis/Stage6_Churn.ipynb` with **Restart and Run All**. It reads `Dataset/gacha_clean.csv` and includes a `%pip install scikit-learn` cell for the selected kernel. Run the cells in order so the 14-predictor ROC plot can use the saved nested CV results. The notebook writes classification and validation tables to `outputs/stage6/tables/` and plots to `outputs/stage6/figures/`.
 
 ## Limitations
 
